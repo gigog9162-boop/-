@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#101827">
+<title>ظلال الغابة — Shadow Path</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#08121c;color:#fff;font-family:system-ui,sans-serif;touch-action:none}
+#stage{position:fixed;inset:0;background:#08121c;overflow:hidden}
+#game{position:absolute;width:100%;height:100%;inset:0;display:block}
+#rotate{display:none;position:absolute;inset:0;z-index:20;background:#08121c;color:#fff;align-items:center;justify-content:center;text-align:center;padding:28px}
+#rotate .card{max-width:330px}.phone{font-size:56px;display:block;transform:rotate(90deg);margin-bottom:18px}
+@media(orientation:portrait){#rotate{display:flex}#game,#hud,#controls,#topHint{display:none!important}}
+#hud{position:absolute;inset:0;pointer-events:none;text-shadow:0 2px 5px #000}
+#top{position:absolute;left:2%;right:2%;top:max(8px,env(safe-area-inset-top));display:flex;align-items:flex-start;justify-content:space-between;direction:ltr}
+.stat{background:#08121dcc;border:1px solid #e1d3b27a;border-radius:13px;padding:5px 11px;font-size:clamp(11px,1.4vw,16px);font-weight:800}
+#healthbar{height:8px;width:clamp(100px,17vw,220px);background:#351d20;border-radius:10px;margin-top:4px;overflow:hidden}#health{height:100%;width:100%;background:linear-gradient(90deg,#e23e39,#ffc36a)}
+#pause{pointer-events:auto;border:1px solid #e1d3b2;border-radius:50%;background:#101a2bdc;color:white;width:40px;height:40px;font-size:18px}
+#stageName{position:absolute;top:58px;right:2%;background:#08121dcc;border-radius:10px;padding:5px 10px;font-size:12px}
+#boss{display:none;position:absolute;top:10px;left:50%;transform:translateX(-50%);width:25%;text-align:center;font-size:12px}
+#bossbar{height:8px;background:#351d20;border:1px solid #e8c8a0;border-radius:10px;overflow:hidden}#bossfill{height:100%;width:100%;background:#d94337}
+#controls{position:absolute;inset:auto 2% max(9px,env(safe-area-inset-bottom));height:clamp(70px,19vh,130px);display:flex;align-items:end;justify-content:space-between;direction:ltr;pointer-events:none}
+.pad{display:flex;gap:clamp(6px,1.3vw,15px);align-items:end;pointer-events:auto}
+.ctrl{width:clamp(48px,8.5vh,76px);height:clamp(48px,8.5vh,76px);border-radius:50%;border:1px solid #e6e8e9a8;background:linear-gradient(145deg,#263b50dd,#080e1cdd);color:white;font-size:clamp(18px,3vh,27px);font-weight:900;box-shadow:0 5px 15px #0009;touch-action:none;user-select:none}
+.ctrl:active,.ctrl.down{background:#9b4b36;transform:scale(.94)}
+#attack{width:clamp(62px,11vh,96px);height:clamp(62px,11vh,96px);border:2px solid #f3b85d;background:radial-gradient(#b64232,#32121c)}
+#weapon{font-size:11px;width:58px;height:44px;border-radius:12px}
+#overlay{position:absolute;inset:0;display:grid;place-items:center;background:#030912b9;z-index:10;padding:18px}
+.panel{width:min(600px,85vw);padding:20px;border-radius:20px;border:1px solid #d5b87988;background:linear-gradient(145deg,#142a3bf2,#101622f5);text-align:center;box-shadow:0 15px 60px #000b}
+.panel h1{margin:0 0 6px;font-size:clamp(24px,4vw,40px)}.panel p{line-height:1.6;color:#d9e0e2;font-size:clamp(12px,1.6vw,16px)}
+#cover{width:100%;max-height:28vh;object-fit:cover;object-position:center 48%;border-radius:12px;border:1px solid #d8c08a66;margin:7px 0}
+.mainbtn{border:0;border-radius:12px;padding:11px 27px;background:linear-gradient(90deg,#e4a64e,#f1d18c);font-weight:900;font-size:16px;color:#1b1b20}
+.small{font-size:11px!important;opacity:.7}
+</style></head><body><div id="stage">
+<canvas id="game"></canvas>
+<div id="hud"><div id="top"><div class="stat">❤️ <span id="hptext">100</span><div id="healthbar"><div id="health"></div></div></div><div class="stat">🪙 <span id="coins">0</span>　⚔ <span id="kills">0</span></div><button id="pause">Ⅱ</button></div><div id="stageName">غابة الخيزران · 1/3</div><div id="boss">زعيم المنطقة<div id="bossbar"><div id="bossfill"></div></div></div></div>
+<div id="controls"><div class="pad"><button class="ctrl" id="left">◀</button><button class="ctrl" id="right">▶</button></div><div class="pad"><button class="ctrl" id="weapon">السيف<br>تبديل</button><button class="ctrl" id="jump">⬆</button><button class="ctrl" id="attack">⚔</button></div></div>
+<div id="rotate"><div class="card"><span class="phone">📱</span><h2>أدر هاتفك أفقياً</h2><p>هذه اللعبة مصممة للعب بالعرض. اقلب الهاتف لمتابعة المغامرة.</p></div></div>
+<div id="overlay"><div class="panel"><h1 id="title">ظلال الغابة</h1><img id="cover" src="assets/title-art.png"><p id="message">مغامرة نينجا جانبية برسوم سينمائية، ثلاث مناطق، أسلحة وحراس وزعماء.</p><button class="mainbtn" id="start">ابدأ المغامرة</button><p class="small">تعمل دون إنترنت · مصممة للشاشة الأفقية</p></div></div>
+</div>
+<script>
+(()=>{
+const cv=document.querySelector('#game'),c=cv.getContext('2d'),$=x=>document.getElementById(x);
+const ninjaSheet=new Image(); ninjaSheet.src='assets/ninja-sprites.png';
+let W=innerWidth,H=innerHeight,dpr=1,ground=0,cam=0,last=0,active=false,paused=false,dead=false,zone=0,coins=0,kills=0,foes=[],drops=[],arrows=[],sparks=[],boss=null;
+const keys={l:false,r:false},hero={x:80,y:0,vy:0,hp:100,face:1,on:false,atk:0,cd:0,inv:0,weapon:0,anim:0};
+const weapons=[{name:'السيف',range:68,damage:1,rate:.38},{name:'الرمح',range:105,damage:2,rate:.72},{name:'القوس',range:460,damage:1,rate:.62}];
+const zones=[{name:'غابة الخيزران',length:2300,sky:['#101d31','#426d70','#b5c2a0']},{name:'معبد الضباب',length:2600,sky:['#1c2636','#667c81','#b8b6a1']},{name:'قلعة الرماد',length:2900,sky:['#251a25','#80544b','#d49b70']}];
+function resize(){W=innerWidth;H=innerHeight;dpr=Math.min(devicePixelRatio||1,2);cv.width=W*dpr;cv.height=H*dpr;c.setTransform(dpr,0,0,dpr,0,0);ground=H*.78; if(!active)hero.y=ground-55}addEventListener('resize',resize);resize();
+function setup(){foes=[];drops=[];arrows=[];sparks=[];let len=zones[zone].length;for(let x=320;x<len-230;x+=260+Math.random()*170)foes.push({x,y:ground-55,hp:zone+2,max:zone+2,cd:Math.random(),alive:true,archer:Math.random()<.22,anim:0});for(let x=250;x<len-150;x+=155+Math.random()*130)drops.push({x,y:ground-85-Math.random()*45,got:false});boss={x:len-115,y:ground-92,hp:12+zone*5,max:12+zone*5,cd:1,alive:true};hero.x=80;hero.y=ground-55;hero.vy=0;cam=0;$('stageName').textContent=zones[zone].name+' · '+(zone+1)+'/3';$('boss').style.display='none'}
+function burst(x,y,col,n=8){for(let i=0;i<n;i++)sparks.push({x,y,vx:(Math.random()-.5)*210,vy:-Math.random()*160,life:.5,r:1+Math.random()*3,col})}
+function ninja(x,y,face,anim,slash=false,enemy=false){
+ if(!ninjaSheet.complete||!ninjaSheet.naturalWidth){c.fillStyle='#090b10';c.fillRect(x-12,y+5,24,48);return}
+ let frame=0;
+ if(slash) frame=7;
+ else if(hero.vy < -70) frame=4;
+ else if(hero.vy > 90) frame=5;
+ else if((keys.l||keys.r)) frame=(Math.floor(anim*7)%2)?3:6;
+ else frame=Math.floor(anim*2)%3;
+ const fw=220,fh=240, dw=104,dh=114;
+ c.save();c.translate(x,y);c.scale(face,1);
+ if(enemy)c.filter='brightness(.62) saturate(1.25) sepia(.2)';
+ c.shadowColor=enemy?'#d34b45':'#db2938';c.shadowBlur=slash?18:5;
+ c.drawImage(ninjaSheet,frame*fw,0,fw,fh,-dw/2,-dh+65,dw,dh);
+ c.restore();
+}
+function backdrop(){let z=zones[zone],gr=c.createLinearGradient(0,0,0,H);gr.addColorStop(0,z.sky[0]);gr.addColorStop(.58,z.sky[1]);gr.addColorStop(1,z.sky[2]);c.fillStyle=gr;c.fillRect(0,0,W,H);
+ // Moonlit cinematic horizon and distant castle silhouette
+ let mx=W*.53,my=H*.24,mr=Math.min(H*.16,95);
+ let glow=c.createRadialGradient(mx,my,2,mx,my,mr*1.55);glow.addColorStop(0,'#fff4d9cc');glow.addColorStop(.55,'#e6e9df55');glow.addColorStop(1,'#dbe8ed00');c.fillStyle=glow;c.fillRect(mx-mr*1.6,my-mr*1.6,mr*3.2,mr*3.2);
+ c.fillStyle='#e6e7d8';c.beginPath();c.arc(mx,my,mr,0,Math.PI*2);c.fill();
+ c.fillStyle='#aebbb1';for(let k=0;k<8;k++){c.globalAlpha=.12;c.beginPath();c.arc(mx+Math.sin(k*7)*mr*.45,my+Math.cos(k*4)*mr*.4,mr*(.08+(k%3)*.04),0,7);c.fill()}c.globalAlpha=1;
+ // layered pagoda roofs
+ let px=W*.72,py=ground-H*.27;c.fillStyle='#17232b';c.fillRect(px-36,py,72,ground-py);
+ for(let k=0;k<4;k++){let yy=py+k*19,ww=95-k*12;c.beginPath();c.moveTo(px-ww,yy+10);c.lineTo(px,yy-7);c.lineTo(px+ww,yy+10);c.lineTo(px+ww-12,yy+13);c.lineTo(px,yy+1);c.lineTo(px-ww+12,yy+13);c.closePath();c.fill();c.fillStyle='#e8a65d';for(let wx=-22;wx<=22;wx+=22)c.fillRect(px+wx-2,yy+17,4,7);c.fillStyle='#17232b'}
+ // drifting red maple leaves
+ for(let k=0;k<24;k++){let lx=((k*137+performance.now()*.018)%(W+40))-20,ly=(k*47+Math.sin(performance.now()*.001+k)*18)%(ground*.72);c.save();c.translate(lx,ly);c.rotate(Math.sin(performance.now()*.001+k));c.fillStyle=k%2?'#a92c35':'#d94b42';c.beginPath();c.ellipse(0,0,4,2,0,0,7);c.fill();c.restore()}
+ for(let layer=0;layer<4;layer++){let sp=55+layer*28,par=.13+layer*.2;for(let x=-sp;x<W+sp;x+=sp){let xx=x-(cam*par%sp),ht=H*(.48+Math.sin(x*.07+layer)*.13);c.strokeStyle=['#101e24','#172b2c','#203b35','#315044'][layer];c.lineWidth=5+layer*3;c.beginPath();c.moveTo(xx,ground-ht);c.lineTo(xx,ground+8);c.stroke();c.fillStyle=['#132721','#1c332a','#294434','#3b5b40'][layer];for(let b=0;b<4;b++){let yy=ground-ht+b*28;c.beginPath();c.moveTo(xx,yy);c.quadraticCurveTo(xx-28,yy-20,xx-38,yy-12);c.quadraticCurveTo(xx-16,yy+5,xx,yy);c.fill();c.beginPath();c.moveTo(xx,yy+12);c.quadraticCurveTo(xx+27,yy-8,xx+38,yy);c.quadraticCurveTo(xx+17,yy+23,xx,yy+12);c.fill()}}}
+for(let x=180;x<zones[zone].length;x+=530){let sx=x-cam;if(sx>-100&&sx<W+100){c.fillStyle='#172323';c.fillRect(sx,ground-130,23,130);c.fillRect(sx-20,ground-137,65,12);c.fillStyle='#d99a4f';c.fillRect(sx+6,ground-105,4,10)}}
+c.fillStyle='#090d12';c.fillRect(0,ground,W,H-ground);c.fillStyle='#283c36';c.fillRect(0,ground-5,W,5);for(let x=0;x<W;x+=13){c.strokeStyle='#172a25';c.beginPath();c.moveTo(x,ground);c.lineTo(x-5,ground-10-Math.sin(x)*4);c.stroke()}}
+function drawBoss(){
+ if(!boss?.alive)return;
+ let x=boss.x-cam;
+ c.save();c.shadowColor='#e13d43';c.shadowBlur=24;
+ if(ninjaSheet.complete&&ninjaSheet.naturalWidth){
+   c.filter='brightness(.58) sepia(.45) saturate(1.8) hue-rotate(-18deg)';
+   c.drawImage(ninjaSheet,6*220,0,220,240,x-76,boss.y-44,152,166);
+ }else{c.fillStyle='#090a0e';c.beginPath();c.ellipse(x,boss.y+49,32,45,0,0,7);c.fill()}
+ c.restore();
+ c.fillStyle='#ef5747';c.fillRect(x-17,boss.y-22,34,4);
+}
+function draw(){c.clearRect(0,0,W,H);backdrop();drops.forEach(p=>{if(!p.got){let x=p.x-cam;if(x>-15&&x<W+15){c.fillStyle='#f4c55c';c.shadowColor='#ffc95c';c.shadowBlur=13;c.beginPath();c.arc(x,p.y,7,0,7);c.fill();c.shadowBlur=0}}});foes.forEach(e=>{if(e.alive){let x=e.x-cam;if(x>-60&&x<W+60){ninja(x,e.y,-1,e.anim,false,true);if(e.hp<e.max){c.fillStyle='#441d24';c.fillRect(x-13,e.y-9,26,3);c.fillStyle='#d04c42';c.fillRect(x-13,e.y-9,26*e.hp/e.max,3)}}}});drawBoss();ninja(hero.x-cam,hero.y,hero.face,hero.anim,hero.atk>0);arrows.forEach(a=>{c.strokeStyle=a.enemy?'#f27653':'#e8e1c7';c.lineWidth=3;c.beginPath();c.moveTo(a.x-cam,a.y);c.lineTo(a.x-cam-a.face*20,a.y);c.stroke()});sparks.forEach(p=>{c.globalAlpha=Math.max(0,p.life*2);c.fillStyle=p.col;c.beginPath();c.arc(p.x-cam,p.y,p.r,0,7);c.fill();c.globalAlpha=1})}
+function damage(n){if(hero.inv>0)return;hero.hp-=n;hero.inv=.7;burst(hero.x,hero.y+25,'#e45145',7);if(hero.hp<=0)finish(false)}
+function hit(e,d){if(!e.alive)return;e.hp-=d;burst(e.x,e.y+25,'#e9cda0',8);if(e.hp<=0){e.alive=false;kills++;coins+=3}}
+function bossDown(){boss.alive=false;kills++;coins+=20;$('boss').style.display='none';if(zone<2){setTimeout(()=>{zone++;setup();hero.hp=Math.min(100,hero.hp+25)},850)}else setTimeout(()=>finish(true),850)}
+function attack(){if(!active||paused||dead||hero.cd>0)return;let w=weapons[hero.weapon];hero.atk=.25;hero.cd=w.rate;if(hero.weapon===2){arrows.push({x:hero.x+hero.face*22,y:hero.y+24,face:hero.face,v:550,life:1.1,enemy:false})}else{foes.forEach(e=>{if(e.alive&&Math.abs(e.x-hero.x)<w.range&&Math.abs(e.y-hero.y)<65&&Math.sign(e.x-hero.x)===hero.face)hit(e,w.damage)});if(boss?.alive&&Math.abs(boss.x-hero.x)<w.range+25&&Math.sign(boss.x-hero.x)===hero.face){boss.hp-=w.damage;burst(boss.x,boss.y+45,'#f0d2a0',9);if(boss.hp<=0)bossDown()}}}
+function finish(win){dead=true;active=false;show(win?'اكتملت الرحلة!':'انتهت المغامرة',win?`هزمت زعماء المناطق الثلاث وجمعت ${coins} عملة.`:`وصلت إلى ${zones[zone].name}. هزمت ${kills} من الأعداء.`,win?'العب مجدداً':'حاول مجدداً')}
+function show(t,m,b){$('title').textContent=t;$('message').textContent=m;$('start').textContent=b;$('overlay').style.display='grid'}
+function update(dt){if(!active||paused||dead)return;dt=Math.min(dt,.035);hero.anim+=dt*(keys.l||keys.r?2:.5);let dir=(keys.r?1:0)-(keys.l?1:0);hero.x+=dir*235*dt;if(dir)hero.face=dir;hero.x=Math.max(20,Math.min(zones[zone].length-30,hero.x));hero.vy+=1150*dt;hero.y+=hero.vy*dt;hero.on=false;if(hero.y+55>=ground){hero.y=ground-55;hero.vy=0;hero.on=true}if(hero.atk>0)hero.atk-=dt;if(hero.cd>0)hero.cd-=dt;if(hero.inv>0)hero.inv-=dt;
+foes.forEach(e=>{if(!e.alive)return;e.anim+=dt;e.y=ground-55;let dx=hero.x-e.x;e.x+=Math.sign(dx)*Math.min(Math.abs(dx),55*dt);if(Math.abs(dx)<44&&e.cd<=0){damage(8);e.cd=1}if(e.archer&&Math.abs(dx)<300&&e.cd<=0){arrows.push({x:e.x,y:e.y+25,face:Math.sign(dx),v:250,life:1.5,enemy:true});e.cd=1.5}e.cd-=dt});
+if(boss?.alive){let dx=hero.x-boss.x;boss.x+=Math.sign(dx)*Math.min(Math.abs(dx),34*dt);if(Math.abs(dx)<85&&boss.cd<=0){damage(16);boss.cd=1.2}else if(Math.abs(dx)<420&&boss.cd<=0){arrows.push({x:boss.x,y:boss.y+45,face:Math.sign(dx),v:300,life:1.5,enemy:true});boss.cd=1.4}boss.cd-=dt;$('boss').style.display='block';$('bossfill').style.width=(boss.hp/boss.max*100)+'%'}
+drops.forEach(p=>{if(!p.got&&Math.abs(p.x-hero.x)<23&&Math.abs(p.y-hero.y-25)<55){p.got=true;coins++}});
+arrows.forEach(a=>{a.x+=a.face*a.v*dt;a.life-=dt;if(!a.enemy){foes.forEach(e=>{if(e.alive&&Math.abs(e.x-a.x)<18){hit(e,1);a.life=0}});if(boss?.alive&&Math.abs(boss.x-a.x)<32){boss.hp--;a.life=0;if(boss.hp<=0)bossDown()}}else if(Math.abs(hero.x-a.x)<20){damage(10);a.life=0}});arrows=arrows.filter(a=>a.life>0);sparks.forEach(p=>{p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=300*dt;p.life-=dt});sparks=sparks.filter(p=>p.life>0);cam=Math.max(0,Math.min(zones[zone].length-W,hero.x-W*.35));$('hptext').textContent=Math.max(0,Math.ceil(hero.hp));$('health').style.width=Math.max(0,hero.hp)+'%';$('coins').textContent=coins;$('kills').textContent=kills}
+function start(){zone=0;coins=0;kills=0;hero.hp=100;hero.weapon=0;hero.cd=0;dead=false;setup();active=true;paused=false;$('overlay').style.display='none';$('weapon').innerHTML='السيف<br>تبديل'}
+function jump(){if(active&&!paused&&hero.on){hero.vy=-480;hero.on=false}}
+function hold(id,k){let e=$(id),on=v=>{v.preventDefault();keys[k]=true;e.classList.add('down')},off=v=>{v.preventDefault();keys[k]=false;e.classList.remove('down')};e.addEventListener('pointerdown',on);['pointerup','pointercancel','pointerleave'].forEach(t=>e.addEventListener(t,off))}
+hold('left','l');hold('right','r');$('jump').onpointerdown=e=>{e.preventDefault();jump()};$('attack').onpointerdown=e=>{e.preventDefault();attack()};$('weapon').onclick=()=>{hero.weapon=(hero.weapon+1)%3;$('weapon').innerHTML=weapons[hero.weapon].name+'<br>تبديل'};$('pause').onclick=()=>{if(!active||dead)return;paused=!paused;if(paused)show('استراحة','اللعبة متوقفة مؤقتاً.','متابعة');else $('overlay').style.display='none'};$('start').onclick=()=>{if(!active||dead)start();else{paused=false;$('overlay').style.display='none'}};
+addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='a')keys.l=true;if(e.key==='ArrowRight'||e.key==='d')keys.r=true;if(e.key===' '||e.key==='ArrowUp')jump();if(e.key==='x'||e.key==='Enter')attack();if(e.key==='q')$('weapon').click()});addEventListener('keyup',e=>{if(e.key==='ArrowLeft'||e.key==='a')keys.l=false;if(e.key==='ArrowRight'||e.key==='d')keys.r=false});
+function loop(t){let dt=(t-last)/1000||0;last=t;update(dt);draw();requestAnimationFrame(loop)}requestAnimationFrame(loop);
+// Ask for landscape lock when supported (usually available to installed/fullscreen apps).
+$('start').addEventListener('click',()=>{try{if(screen.orientation?.lock)screen.orientation.lock('landscape').catch(()=>{})}catch(e){}});
+})();
+</script></div></body></html>
